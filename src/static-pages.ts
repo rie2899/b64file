@@ -185,7 +185,7 @@ export const pageData: Record<PageId, PageContent> = {
     ]
   },
   'base64-to-pdf': {
-    title: 'base64转pdf在线工具_免费还原PDF文件 - b64file',
+    title: 'base64转pdf在线工具_免费还原PDF - b64file',
     desc: '免费在线把 Base64 还原成 PDF 下载：支持接口返回的 Base64、电子发票与电子合同 PDF；自动剥离 data: URI 前缀、补齐缺失填充符，在浏览器里直接还原。',
     h1: 'Base64 转 PDF 在线工具',
     answer:
@@ -309,7 +309,7 @@ export const pageData: Record<PageId, PageContent> = {
     ]
   },
   'base64-to-word': {
-    title: 'base64转word在线工具_docx文档还原 - b64file',
+    title: 'base64转word在线工具_docx还原 - b64file',
     desc: '粘贴 Base64 自动识别 docx 并还原为 Word 文档下载。靠文件头认类型，改扩展名也骗不过；接口返回的合同、报告、公文数据一键落地，数据断了会告诉你断在哪。',
     h1: 'Base64 转 Word 在线工具',
     answer:
@@ -339,7 +339,7 @@ export const pageData: Record<PageId, PageContent> = {
     ]
   },
   'base64-to-excel': {
-    title: 'base64转excel在线工具_xlsx表格还原 - b64file',
+    title: 'base64转excel在线工具_xlsx - b64file',
     desc: '粘贴 Base64 自动识别 xlsx 并还原为 Excel 表格下载。按 OOXML 结构判断，.xlsm 宏文件也认；接口返回的对账单、报表数据一键落地，不用管扩展名。',
     h1: 'Base64 转 Excel 在线工具',
     answer:
@@ -441,7 +441,7 @@ export const pageData: Record<PageId, PageContent> = {
     ]
   },
   'base64-to-pptx': {
-    title: 'base64转pptx在线工具_PPT课件还原 - b64file',
+    title: 'base64转pptx在线工具_PPT课件 - b64file',
     desc: '粘贴 Base64 自动识别 pptx 并还原成 PowerPoint 文件下载。接口返回的演示文稿、课件、方案数据一键落地。',
     h1: 'Base64 转 PPTX（PowerPoint）在线工具',
     answer:
@@ -604,7 +604,7 @@ export const pageData: Record<PageId, PageContent> = {
     ]
   },
   'base64-to-ofd': {
-    title: 'base64转ofd在线工具_免费还原OFD发票 - b64file',
+    title: 'base64转ofd在线工具_免费还原OFD - b64file',
     desc: '粘贴 Base64 自动识别 OFD 版式文件并还原成 .ofd 下载。按 ZIP 包内的 OFD.xml 判断类型，电子发票、电子公文接口返回的 OFD 字符串都能直接还原。',
     h1: 'Base64 转 OFD 在线工具',
     answer:
@@ -1645,8 +1645,10 @@ export function metaTags(page: PageId): string {
   const d = pageData[page] ?? pageData.home;
   const canonical = absoluteUrl(pagePaths[page] ?? '/');
   const ogImage = absoluteUrl('/og-image.png');
+  const updated = (pageRegistry as Array<{ id: string; updated?: string }>).find((p) => p.id === page)?.updated ?? '';
   return `<title>${escapeHtml(d.title)}</title>
     <meta name="description" content="${escapeHtml(d.desc)}" />
+    ${updated ? `<meta name="dateUpdate" content="${updated}" />` : ''}
     <meta name="applicable-device" content="pc,mobile" />
     <meta property="og:title" content="${escapeHtml(d.title)}" />
     <meta property="og:description" content="${escapeHtml(d.desc)}" />
