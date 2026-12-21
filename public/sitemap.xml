@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://b64file.cn/</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -38,7 +38,7 @@
   </url>
   <url>
     <loc>https://b64file.cn/base64-to-pdf/</loc>
-    <lastmod>2026-10-08</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -50,7 +50,7 @@
   </url>
   <url>
     <loc>https://b64file.cn/base64-decode-errors/</loc>
-    <lastmod>2026-10-08</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -62,13 +62,13 @@
   </url>
   <url>
     <loc>https://b64file.cn/base64-to-word/</loc>
-    <lastmod>2026-10-08</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://b64file.cn/base64-to-excel/</loc>
-    <lastmod>2026-10-08</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -80,7 +80,7 @@
   </url>
   <url>
     <loc>https://b64file.cn/base64-to-pptx/</loc>
-    <lastmod>2026-10-08</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -110,9 +110,15 @@
   </url>
   <url>
     <loc>https://b64file.cn/base64-to-mp3/</loc>
-    <lastmod>2026-10-08</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://b64file.cn/base64-to-ofd/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://b64file.cn/base64-to-txt/</loc>

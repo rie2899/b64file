@@ -195,6 +195,12 @@ describe('detectFileType', () => {
     expect(detectFileType(new Uint8Array([...head, ...xlDir]))?.extension).toBe('xlsx');
   });
 
+  it('detects OFD (ZIP container with OFD.xml) without misreading it as plain ZIP', () => {
+    const head = [0x50, 0x4b, 0x03, 0x04, 20, 0, 0, 0];
+    const ofd = Array.from('OFD.xml', (c) => c.charCodeAt(0));
+    expect(detectFileType(new Uint8Array([...head, ...ofd]))?.extension).toBe('ofd');
+  });
+
   it('detects GZIP', () => {
     expect(detectFileType(new Uint8Array([0x1f, 0x8b, 0x08, 0]))?.extension).toBe('gz');
   });

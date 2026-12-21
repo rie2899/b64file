@@ -66,6 +66,13 @@ export function detectFileType(bytes: Uint8Array): DetectedFileType | null {
     startsWith(bytes, [0x50, 0x4b, 0x07, 0x08])
   ) {
     // ZIP container — sniff which Office flavor it wraps (first local entries)
+    if (containsEarly(bytes, ascii('OFD.xml'), 2048))
+      return {
+        mime: 'application/ofd',
+        extension: 'ofd',
+        label: 'OFD 文档（ofd）',
+        category: 'document'
+      };
     if (containsEarly(bytes, ascii('word/'), 1024))
       return {
         mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

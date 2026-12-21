@@ -8,11 +8,11 @@ Base64 在线工具站，全静态、纯前端、浏览器内处理（文件不�
 
 - Vite + TypeScript，无框架；样式手写 CSS
 - 包管理 `pnpm`
-- 页面数量以 `page-registry.json` 为准（当前 34 条＝对外 33 页 + 404），全部由它驱动，`src/static-pages.ts` 里 `renderShell()` 产出共享外壳
+- 页面数量以 `page-registry.json` 为准（当前 35 条＝对外 34 页 + 404），全部由它驱动，`src/static-pages.ts` 里 `renderShell()` 产出共享外壳
 
 ```bash
 pnpm build      # tsc && vite build → dist/
-pnpm test       # 94 个测试（Vitest），必须全绿才算完
+pnpm test       # 95 个测试（Vitest），必须全绿才算完
 bash scripts/deploy.sh  # 测试 → 构建 → 备份 → 上传 → 验线上（无人值守可直接跑）
 ```
 
@@ -21,7 +21,7 @@ bash scripts/deploy.sh  # 测试 → 构建 → 备份 → 上传 → 验线上�
 ```
 src/swiss.css        瑞士国际主义版式（全站生效，规则按 body[data-page] 限定）
 src/styles.css       只剩字体/reset/滚动条，别再往里加组件样式
-src/static-pages.ts  32 页的页面数据 + renderShell（改外壳只改这里）
+src/static-pages.ts  34 页的页面数据 + renderShell（改外壳只改这里）
 page-registry.json   页面清单：id/path/html/input/priority/updated
 public/              静态资源、sitemap.xml、验证文件、IndexNow key
 <slug>/index.html    每个页面一个入口目录

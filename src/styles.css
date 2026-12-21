@@ -1045,3 +1045,57 @@ summary::after { transition: transform 0.12s steps(2); }
 @media (max-width: 640px) {
   .tool-index .tool-grid { grid-template-columns: 1fr; gap: 14px; }
 }
+
+/* ---------- 首页主推卡片（Base64 转 PDF 置顶） ---------- */
+.home-feature {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 14px;
+}
+.feat-main,
+.feat-mini {
+  display: block;
+  text-decoration: none;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color 0.15s, background 0.15s;
+}
+.feat-main {
+  padding: 26px 28px;
+  border-left: 3px solid var(--accent);
+}
+.feat-main .feat-kicker {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 0.2px;
+}
+.feat-main strong {
+  display: block;
+  font-size: 28px;
+  margin: 10px 0 8px;
+}
+.feat-main p {
+  color: var(--muted);
+  margin: 0 0 16px;
+  max-width: 46ch;
+}
+.feat-main .feat-cta {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent);
+}
+.feat-side {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 14px;
+}
+.feat-mini { padding: 18px 20px; }
+.feat-mini strong { display: block; font-size: 17px; margin-bottom: 6px; }
+.feat-mini span { font-size: 13px; color: var(--muted); }
+.feat-main:hover,
+.feat-mini:hover { border-color: var(--accent); background: var(--accent-soft); }
+@media (max-width: 640px) {
+  .home-feature { grid-template-columns: 1fr; }
+}

@@ -185,24 +185,50 @@ export const pageData: Record<PageId, PageContent> = {
     ]
   },
   'base64-to-pdf': {
-    title: 'Base64 转 PDF 在线工具 - 电子发票合同还原 - b64file',
-    desc: '免费在线工具：粘贴 PDF 的 Base64 编码，一键还原成 PDF 文件下载。电子发票、电子合同、接口吐出来的 PDF 数据都能处理。',
+    title: 'base64转pdf在线工具_免费还原PDF文件 - b64file',
+    desc: '免费在线把 Base64 还原成 PDF 下载：支持接口返回的 Base64、电子发票与电子合同 PDF；自动剥离 data: URI 前缀、补齐缺失填充符，在浏览器里直接还原。',
     h1: 'Base64 转 PDF 在线工具',
     answer:
-      '开票系统、签署平台吐出来的 Base64 串？贴进来还原成 PDF 直接下载。开头 JVBERi 就认得那是 PDF——这个你也不用记，工具替你看着。',
+      '开票系统、签署平台或接口返回的 Base64 串，贴进来直接还原成 .pdf 下载。开头的 data: 前缀、换行和缺失填充会自动处理，是不是真的 PDF（JVBERi 开头）工具也替你看了。',
     mode: 'to-file',
+    quick: [
+      '粘贴 Base64 即自动还原，无需点按钮',
+      'data:application/pdf;base64, 前缀自动剥离',
+      '按 %PDF 文件头验证，不靠扩展名',
+      '电子发票、电子合同、接口返回的 PDF 都能还原',
+      '数据被截断会明确报位置，不会给你一个打不开的文件'
+    ],
     sections: [
       {
-        h2: '电子发票与电子合同场景',
-        html: '<p>不少开票系统、签署平台的接口，返回的就是 PDF 的 Base64 字符串。直接贴进来，就能还原成 .pdf 文件——不用写代码，也不用敲命令行。</p>'
+        h2: '接口返回 Base64 还原成 PDF',
+        html: `<ul>
+          <li><strong>开票系统 / 电子发票</strong> — 电子发票、数电票的版式文件经常以 Base64 字符串返回</li>
+          <li><strong>电子合同与签署平台</strong> — e 签平台回传的合同 PDF 藏在一个 JSON 字段里</li>
+          <li><strong>data URI 前缀自动剥离</strong> — 从网页里复制出来的 <code>data:application/pdf;base64,</code> 整段贴进来也能识别</li>
+          <li><strong>换了换行或缺了等号</strong> — 邮件或终端复制带出来的断行、缺失填充符会自动补齐</li>
+        </ul>`
       },
       {
         h2: '如何确认内容是 PDF',
-        html: '<p>PDF 文件的开头永远是 <code>%PDF</code>，编码成 Base64 后基本都是 <code>JVBERi</code> 打头。工具会自动认出来，结果卡片上直接标「PDF 文档」，不用你猜。</p>'
+        html: '<p>PDF 文件的开头永远是 <code>%PDF</code>，编码成 Base64 后基本都是 <code>JVBERi</code> 打头。工具会自动认出来，结果卡片上直接标「PDF 文档」，不用你猜；结尾缺了 <code>%%EOF</code> 也会被告知。</p>'
+      },
+      {
+        h2: '还原出来打不开？看这三种情况',
+        html: `<ul>
+          <li><strong>数据被截断</strong> — 去掉填充符后长度除以 4 余 1，说明复制时丢了一截，回接口原始响应里重新完整复制</li>
+          <li><strong>混进了非法字符</strong> — 从渲染后的页面复制容易带换行、全角空格或中文标点，直接从原始 JSON 复制更稳</li>
+          <li><strong>加密 PDF</strong> — 还原的是原始文件；PDF 自己有密码的话，打开时仍要输密码</li>
+        </ul>`
+      },
+      {
+        h2: '相关工具',
+        html: '<p><a href="/base64-to-word/">Base64 转 Word</a> · <a href="/base64-to-excel/">Base64 转 Excel</a> · <a href="/base64-to-pptx/">Base64 转 PPTX</a> · <a href="/base64-to-ofd/">Base64 转 OFD</a> · <a href="/base64-to-zip/">Base64 转 ZIP</a> · <a href="/base64-decode-errors/">解码失败排查</a></p>'
       }
     ],
     faqs: [
-      { q: '还原后 PDF 打不开？', a: '看看诊断面板是不是提示数据被截断——大概率是复制的时候丢了一截，回去重新完整复制一遍就好。' },
+      { q: '转出来打不开怎么办？', a: '先看诊断面板是不是提示数据被截断（去掉填充后长度除以 4 余 1）——那说明复制的时候丢了一截，只能回去重新拿一份完整数据；如果提示有非法字符，多半是复制时混进了换行或全角字符，从接口原始响应重新复制一遍就好。' },
+      { q: '文件大小有限制吗？', a: '单次最大 100 MB。超过 20 MB 会先提醒你，避免把浏览器标签页跑崩；大文件在后台处理，页面不会卡死。' },
+      { q: '文件会上传到服务器吗？', a: '服务器上只有静态页面，Base64 的解析和还原都在你的浏览器里跑，没有网络往返。' },
       { q: '支持加密 PDF 吗？', a: '工具只负责把文件原样还原，PDF 本身要是加了密码，打开时该输入还得输入，这个跳不过去。' }
     ]
   },
@@ -261,6 +287,19 @@ export const pageData: Record<PageId, PageContent> = {
       {
         h2: '5. Data URL 前缀未去除',
         html: '<p><code>data:image/png;base64,</code> 这种前缀根本不算 Base64 的一部分，直接拿去解码只会报非法字符。<strong>解决办法：</strong><a href="/base64-to-file/">转换工具</a>会自动把前缀摘掉，还会顺手记下 MIME 类型。</p>'
+      },
+      {
+        h2: '常见报错对照表',
+        html: `<table class="simple-table">
+          <thead><tr><th>报错信息（部分）</th><th>多半是什么</th><th>怎么修</th></tr></thead>
+          <tbody>
+            <tr><td><code>Invalid character in base64 string</code></td><td>混进了非法字符（换行、全角空格、中文标点、前缀）</td><td>删掉非法字符，或直接贴进工具自动修</td></tr>
+            <tr><td><code>Incorrect padding</code> / <code>Invalid base64-encoded string</code></td><td>长度不是 4 的倍数，缺或多 <code>=</code></td><td>补齐填充符；工具会自动处理</td></tr>
+            <tr><td><code>length % 4 == 1</code>（去掉填充后余 1）</td><td>数据被截断</td><td>修不了，回源头重新拿完整数据</td></tr>
+            <tr><td><code>Invalid character</code> 且原串含 <code>-</code> <code>_</code></td><td>Base64URL 与标准字母表混用</td><td>按 URL-safe 解码，或让工具自动转标准字母表</td></tr>
+            <tr><td>浏览器 <code>atob</code> 报 <code>InvalidCharacterError</code></td><td>带 <code>data:</code> 前缀、含换行或未去填充</td><td>先剥离前缀、去掉空白再解码</td></tr>
+          </tbody>
+        </table>`
       }
     ],
     faqs: [
@@ -270,7 +309,7 @@ export const pageData: Record<PageId, PageContent> = {
     ]
   },
   'base64-to-word': {
-    title: 'Base64 转 Word 在线工具 - docx 文档还原下载 - b64file',
+    title: 'base64转word在线工具_docx文档还原 - b64file',
     desc: '粘贴 Base64 自动识别 docx 并还原为 Word 文档下载。靠文件头认类型，改扩展名也骗不过；接口返回的合同、报告、公文数据一键落地，数据断了会告诉你断在哪。',
     h1: 'Base64 转 Word 在线工具',
     answer:
@@ -300,7 +339,7 @@ export const pageData: Record<PageId, PageContent> = {
     ]
   },
   'base64-to-excel': {
-    title: 'Base64 转 Excel 在线工具 - xlsx 表格还原下载 - b64file',
+    title: 'base64转excel在线工具_xlsx表格还原 - b64file',
     desc: '粘贴 Base64 自动识别 xlsx 并还原为 Excel 表格下载。按 OOXML 结构判断，.xlsm 宏文件也认；接口返回的对账单、报表数据一键落地，不用管扩展名。',
     h1: 'Base64 转 Excel 在线工具',
     answer:
@@ -402,7 +441,7 @@ export const pageData: Record<PageId, PageContent> = {
     ]
   },
   'base64-to-pptx': {
-    title: 'Base64 转 PPTX（PowerPoint）在线工具 - b64file',
+    title: 'base64转pptx在线工具_PPT课件还原 - b64file',
     desc: '粘贴 Base64 自动识别 pptx 并还原成 PowerPoint 文件下载。接口返回的演示文稿、课件、方案数据一键落地。',
     h1: 'Base64 转 PPTX（PowerPoint）在线工具',
     answer:
@@ -564,8 +603,43 @@ export const pageData: Record<PageId, PageContent> = {
       { q: '为什么还原后字体在页面上还是不生效？', a: '大多数情况不是文件坏了。按顺序查：MIME 与实际签名是否一致、服务器有没有给字体目录设跨域头（字体默认受同源限制）、以及 @font-face 里的 font-family 有没有被后面的规则覆盖。' }
     ]
   },
+  'base64-to-ofd': {
+    title: 'base64转ofd在线工具_免费还原OFD发票 - b64file',
+    desc: '粘贴 Base64 自动识别 OFD 版式文件并还原成 .ofd 下载。按 ZIP 包内的 OFD.xml 判断类型，电子发票、电子公文接口返回的 OFD 字符串都能直接还原。',
+    h1: 'Base64 转 OFD 在线工具',
+    answer:
+      '开票系统或接口返回的 Base64 是 OFD 版式文件（电子发票常见格式）？贴进来，工具按压缩包内部的 OFD.xml 认出来，还原成 .ofd 文件下载。',
+    mode: 'to-file',
+    sections: [
+      {
+        h2: 'OFD 是什么，什么时候会碰到 Base64',
+        html: `<ul>
+          <li><strong>电子发票</strong> — 部分电子发票平台同时提供 OFD 版式文件，接口返回的是它的 Base64 字符串</li>
+          <li><strong>电子公文与档案</strong> — 政务、档案系统的版式文件按 OFD 标准交付</li>
+          <li><strong>接口字段</strong> — 合同、票据的 OFD 文件常被塞进 JSON 的 <code>fileContent</code> 字段里</li>
+        </ul>`
+      },
+      {
+        h2: 'OFD 是怎么认出来的',
+        html: '<p>OFD 本质上是一个 ZIP 压缩包：开头是 <code>PK</code>，解压后包内有 <code>OFD.xml</code> 清单文件。工具解码后检查这两处，输出结果会标「OFD 文档（ofd）」，文件名自动配好 <code>.ofd</code> 后缀——不会把它误认成普通 ZIP。</p>'
+      },
+      {
+        h2: '怎么用',
+        html: `<ol class="steps">
+          <li><strong>贴进来</strong> — 接口返回的原始 Base64，或带 <code>data:</code> 前缀的整段字符串</li>
+          <li><strong>看识别结果</strong> — 卡片上显示「OFD 文档（ofd）」</li>
+          <li><strong>下载</strong> — 存成 .ofd，用 WPS 或 OFD 阅读器打开</li>
+        </ol>`
+      }
+    ],
+    faqs: [
+      { q: '还原出来的 OFD 打不开？', a: '先确认诊断面板有没有提示数据截断或非法字符；另外 OFD 需要支持它的阅读器（WPS、数科 OFD 阅读器等），用普通 PDF 阅读器打不开是正常的。' },
+      { q: '为什么识别成 OFD 而不是 ZIP？', a: '工具会看 ZIP 包里有没有 OFD.xml——有就是 OFD 版式文件，没有才当普通压缩包。' },
+      { q: '支持 OFD 转 PDF 吗？', a: '不支持。这个工具只把 Base64 原样还原成文件，格式转换要用 WPS 或专门的转换工具。' }
+    ]
+  },
   'base64-to-mp3': {
-    title: 'Base64 转 MP3 在线工具 - 音频还原并下载 - b64file',
+    title: 'base64转mp3在线工具_音频还原下载 - b64file',
     desc: '粘贴 Base64 还原成 MP3 音频文件下载。按帧头识别格式而不是文件名，WAV、OGG、FLAC、M4A 也一并认；体积大的会先提醒你，别把标签页搞崩。',
     h1: 'Base64 转 MP3 在线工具',
     answer:
@@ -1171,6 +1245,7 @@ export function renderShell(currentPage: PageId): string {
       ${crumbs}
       ${hero(currentPage)}
       ${showTool ? toolCard(currentPage) : ''}
+      ${currentPage === 'home' ? homeFeature() : ''}
       ${currentPage === 'home' ? toolsIndex() : ''}
       ${contentSections(currentPage)}
       ${d.faqs.length ? faqSection(currentPage) : ''}
@@ -1299,6 +1374,29 @@ const INDEX_GROUP_TITLE: Array<{ group: PageGroup; title: string }> = [
  * 目的不是导航体验，而是给爬虫一条从首页通往每个着陆页的完整链路
  * （此前首页只链 6 个页面，百度七天只抓到首页）。
  */
+/** 首页主推：已验证带量的「Base64 转 PDF」放最大卡片，其次两个基础工具。 */
+function homeFeature(): string {
+  return `
+    <section class="section home-feature" aria-label="常用工具">
+      <a class="feat-main" href="/base64-to-pdf/">
+        <span class="feat-kicker">最常用 · 电子发票 / 电子合同</span>
+        <strong>Base64 转 PDF</strong>
+        <p>接口、开票系统返回的 Base64 串，贴进来直接还原成 .pdf 下载。data URI 前缀自动剥离。</p>
+        <span class="feat-cta">打开工具 →</span>
+      </a>
+      <div class="feat-side">
+        <a class="feat-mini" href="/base64-to-file/">
+          <strong>Base64 转文件</strong>
+          <span>自动认出文件类型，还原下载 →</span>
+        </a>
+        <a class="feat-mini" href="/file-to-base64/">
+          <strong>文件转 Base64</strong>
+          <span>拖文件进来，编码复制走 →</span>
+        </a>
+      </div>
+    </section>`;
+}
+
 function toolsIndex(): string {
   const ids = Object.keys(PAGE_GROUP).filter((id) => PAGE_GROUP[id] !== 'info' && PAGE_GROUP[id] !== 'home');
   const groups = INDEX_GROUP_TITLE.map(({ group, title }) => {
@@ -1356,6 +1454,7 @@ const SHORT_LABEL: Record<string, string> = {
   'base64-to-webp': 'Base64 转 WebP',
   'base64-to-woff2': 'Base64 转 WOFF2',
   'base64-to-mp3': 'Base64 转 MP3',
+  'base64-to-ofd': 'Base64 转 OFD',
   'base64-to-txt': 'Base64 转 TXT',
   'data-url': 'Data URL 工具',
   'base64-to-video': 'Base64 转视频',
@@ -1392,6 +1491,7 @@ const PAGE_GROUP: Record<string, PageGroup> = {
   'base64-to-webp': 'decode',
   'base64-to-woff2': 'decode',
   'base64-to-mp3': 'decode',
+  'base64-to-ofd': 'decode',
   'base64-to-txt': 'decode',
   'data-url': 'decode',
   'base64-to-video': 'decode',
@@ -1517,7 +1617,7 @@ function footer(currentPage: PageId): string {
         <strong>b64file</strong>
       </div>
       <p class="footer-tagline">由爱而生 · 免费 · 无账号 · 无广告</p>
-      <div class="statusbar"><span class="sb-left">b64file</span><span class="sb-right">rfc4648 · 91 tests</span></div>
+      <div class="statusbar"><span class="sb-left">b64file</span><span class="sb-right">rfc4648 · 95 tests</span></div>
       <div class="footer-links">
         <a href="/">首页</a>
         <a href="/base64-to-file/">Base64 转文件</a>
