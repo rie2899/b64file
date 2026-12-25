@@ -24,6 +24,12 @@ interface PageContent {
   textDir?: 'encode' | 'decode';
   /** 首屏速查：让问题型页面第一屏就给结论，也方便 AI 搜索直接摘 */
   quick?: string[];
+  /** 首屏定位文案：标题下面一行，说明这个站/这页是干什么的 */
+  lead?: string;
+  /** 首屏内容块（如报错对照表）：渲染在首屏 answer 之后、速查清单之前 */
+  topHtml?: string;
+  /** 转换出现结果后显示在结果区下方的「接下来常用」链接（页面 id 列表） */
+  nextLinks?: string[];
   sections: Section[];
   faqs: Faq[];
 }
@@ -39,6 +45,7 @@ export const pageData: Record<PageId, PageContent> = {
     h1: 'Base64 转文件 · 文件转 Base64',
     answer:
       '贴进来。纯 Base64、带前缀的 Data URL、甚至整段接口返回的 JSON——先自动体检，能修的都修了，修不了的告诉你坏在哪，最后把文件还给你。图片、PDF、压缩包都认识。贴进来就出结果，不用点按钮。',
+    lead: '免费在线 Base64 转换网站：粘贴 Base64 自动识别格式，一键还原 PDF、OFD、图片等文件',
     mode: 'to-file',
     sections: [
       {
@@ -69,6 +76,7 @@ export const pageData: Record<PageId, PageContent> = {
     title: 'Base64 转文件在线工具 - 免费免注册 - b64file',
     desc: '粘贴 Base64 字符串，自动认出文件类型并还原成可下载文件。前缀、Base64URL、缺填充这些老毛病，都能自动修。',
     h1: 'Base64 转文件在线工具',
+    nextLinks: ['base64-to-pdf', 'base64-to-ofd', 'base64-to-image'],
     answer:
       '粘贴 Base64，自动认出它是什么文件——看文件头，不看文件名。前缀、换行、缺填充符这些常见毛病能修的都替你修了，修不了的会告诉你数据断在哪。修好之后，一键下载。',
     mode: 'to-file',
@@ -131,6 +139,7 @@ export const pageData: Record<PageId, PageContent> = {
     title: 'Base64 转图片在线工具 - 预览并下载 - b64file',
     desc: '粘贴图片的 Base64，马上预览，下载成 PNG、JPG、WebP、GIF 都行。data URL 前缀自动帮你去掉，',
     h1: 'Base64 转图片在线工具',
+    nextLinks: ['base64-to-file', 'base64-to-pdf', 'file-to-base64'],
     answer:
       '贴入图片的 Base64，先看到预览，再下载成 PNG / JPG / WebP / GIF。认格式靠文件头不看文件名——iVBOR 开头是 PNG，/9j/ 开头是 JPEG，这些你不用记。',
     mode: 'to-file',
@@ -222,7 +231,7 @@ export const pageData: Record<PageId, PageContent> = {
       },
       {
         h2: '相关工具',
-        html: '<p><a href="/base64-to-word/">Base64 转 Word</a> · <a href="/base64-to-excel/">Base64 转 Excel</a> · <a href="/base64-to-pptx/">Base64 转 PPTX</a> · <a href="/base64-to-ofd/">Base64 转 OFD</a> · <a href="/base64-to-zip/">Base64 转 ZIP</a> · <a href="/base64-decode-errors/">解码失败排查</a></p>'
+        html: '<p><a href="/base64-to-ofd/">Base64 转 OFD</a> · <a href="/base64-to-word/">Base64 转 Word</a> · <a href="/base64-to-excel/">Base64 转 Excel</a> · <a href="/base64-to-pptx/">Base64 转 PPTX</a> · <a href="/base64-to-zip/">Base64 转 ZIP</a> · <a href="/base64-decode-errors/">解码失败排查</a></p>'
       }
     ],
     faqs: [
@@ -260,6 +269,18 @@ export const pageData: Record<PageId, PageContent> = {
     answer:
       '解码失败不是玄学，八成是这五种之一。其中四类贴进工具就自动修好；第五种（数据截断）修不了——但工具会明确告诉你断在哪，省得瞎猜。',
     mode: 'to-file',
+    topHtml: `<table class="simple-table">
+      <thead><tr><th>报错信息（部分）</th><th>原因</th><th>处理办法</th></tr></thead>
+      <tbody>
+        <tr><td><code>Invalid character in base64 string</code></td><td>混进了非法字符（中文、全角空格、中文标点）</td><td>删掉非法字符，或直接贴进工具自动修</td></tr>
+        <tr><td><code>Invalid character</code> 且原串里有换行、空格</td><td>复制时混入了换行或空格</td><td>去掉所有换行和空格，工具会自动清理</td></tr>
+        <tr><td><code>Incorrect padding</code> / <code>Invalid base64-encoded string</code></td><td>长度不是 4 的倍数</td><td>长度补齐到 4 的倍数，工具会自动处理</td></tr>
+        <tr><td>末尾少了 <code>=</code>（长度 % 4 余 2 或 3）</td><td>缺少填充符 <code>=</code>（余 2 缺 1 个，余 3 缺 2 个）</td><td>补上足够的 <code>=</code>，工具会自动补齐</td></tr>
+        <tr><td><code>Invalid character</code> 且原串含 <code>-</code> <code>_</code></td><td>URL-safe Base64 与标准字母表混用</td><td>按 URL-safe 解码，或让工具自动转标准字母表</td></tr>
+        <tr><td><code>length % 4 == 1</code>（去掉填充后余 1）</td><td>数据被截断，复制时丢了一截</td><td>修不了，回源头重新拿一份完整数据</td></tr>
+        <tr><td>浏览器 <code>atob</code> 报 <code>InvalidCharacterError</code></td><td>带 <code>data:</code> 前缀、含换行或未去填充</td><td>先剥离前缀、去掉空白再解码</td></tr>
+      </tbody>
+    </table>`,
     quick: [
       '非法字符：混进了字母表以外的内容（中文、全角空格、二进制垃圾）',
       '填充符错误：长度不是 4 的倍数，缺的补、多的删',
@@ -287,19 +308,6 @@ export const pageData: Record<PageId, PageContent> = {
       {
         h2: '5. Data URL 前缀未去除',
         html: '<p><code>data:image/png;base64,</code> 这种前缀根本不算 Base64 的一部分，直接拿去解码只会报非法字符。<strong>解决办法：</strong><a href="/base64-to-file/">转换工具</a>会自动把前缀摘掉，还会顺手记下 MIME 类型。</p>'
-      },
-      {
-        h2: '常见报错对照表',
-        html: `<table class="simple-table">
-          <thead><tr><th>报错信息（部分）</th><th>多半是什么</th><th>怎么修</th></tr></thead>
-          <tbody>
-            <tr><td><code>Invalid character in base64 string</code></td><td>混进了非法字符（换行、全角空格、中文标点、前缀）</td><td>删掉非法字符，或直接贴进工具自动修</td></tr>
-            <tr><td><code>Incorrect padding</code> / <code>Invalid base64-encoded string</code></td><td>长度不是 4 的倍数，缺或多 <code>=</code></td><td>补齐填充符；工具会自动处理</td></tr>
-            <tr><td><code>length % 4 == 1</code>（去掉填充后余 1）</td><td>数据被截断</td><td>修不了，回源头重新拿完整数据</td></tr>
-            <tr><td><code>Invalid character</code> 且原串含 <code>-</code> <code>_</code></td><td>Base64URL 与标准字母表混用</td><td>按 URL-safe 解码，或让工具自动转标准字母表</td></tr>
-            <tr><td>浏览器 <code>atob</code> 报 <code>InvalidCharacterError</code></td><td>带 <code>data:</code> 前缀、含换行或未去填充</td><td>先剥离前缀、去掉空白再解码</td></tr>
-          </tbody>
-        </table>`
       }
     ],
     faqs: [
@@ -372,6 +380,7 @@ export const pageData: Record<PageId, PageContent> = {
     title: 'JSON 转文件在线工具 - 提取接口返回中的 Base64 文件 - b64file',
     desc: '粘贴接口返回的 JSON，自动把里面所有 Base64 文件挖出来下载。哪怕复制的时候丢了一截也能抢救，PDF、图片格式自动认出来。',
     h1: 'JSON 转文件在线工具',
+    nextLinks: ['base64-to-text', 'base64-to-file', 'jwt-decode'],
     answer:
       '接口返回的 JSON 里埋着 Base64 文件？整段贴进来，全部提取，按原文件名逐个下载。复制时丢了开头也没关系——按标点切，照样把文件捞出来。',
     mode: 'to-file',
@@ -630,6 +639,10 @@ export const pageData: Record<PageId, PageContent> = {
           <li><strong>看识别结果</strong> — 卡片上显示「OFD 文档（ofd）」</li>
           <li><strong>下载</strong> — 存成 .ofd，用 WPS 或 OFD 阅读器打开</li>
         </ol>`
+      },
+      {
+        h2: '相关工具',
+        html: '<p><a href="/base64-to-pdf/">Base64 转 PDF</a> · <a href="/base64-to-file/">Base64 转文件</a> · <a href="/base64-to-zip/">Base64 转 ZIP</a> · <a href="/base64-decode-errors/">解码失败排查</a></p>'
       }
     ],
     faqs: [
@@ -1232,6 +1245,28 @@ function absoluteUrl(path: string): string {
 
 const CONTENT_ONLY_PAGES = new Set(['privacy', 'about', 'terms', '404']);
 
+/** 双向入口：一页做 Base64→X，另一页做 X→Base64，首屏互相给一行入口 */
+const DIRECTION_LINKS: Record<string, { href: string; text: string }> = {
+  'base64-to-pdf': { href: '/pdf-to-base64/', text: '要把 PDF 文件转成 Base64？点这里 →' },
+  'pdf-to-base64': { href: '/base64-to-pdf/', text: '要把 Base64 还原成 PDF？点这里 →' }
+};
+
+function crossDirection(page: PageId): string {
+  const link = DIRECTION_LINKS[page];
+  if (!link) return '';
+  return `<p class="dir-switch"><a href="${link.href}">${link.text}</a></p>`;
+}
+
+/** 转换出结果后才显示在结果区下方的「接下来常用」（纯 CSS 控制显隐，见 styles.css .next-links） */
+function nextLinks(page: PageId): string {
+  const ids = pageData[page]?.nextLinks;
+  if (!ids?.length) return '';
+  const items = ids
+    .map((id) => `<a href="${pagePaths[id] ?? '/'}">${SHORT_LABEL[id] ?? id}</a>`)
+    .join('');
+  return `<div class="next-links"><span class="rg-label">接下来常用</span><div class="related-links">${items}</div></div>`;
+}
+
 export function renderShell(currentPage: PageId): string {
   const showTool = !CONTENT_ONLY_PAGES.has(currentPage);
   const d = pageData[currentPage] ?? pageData.home;
@@ -1244,6 +1279,7 @@ export function renderShell(currentPage: PageId): string {
     <main>
       ${crumbs}
       ${hero(currentPage)}
+      ${crossDirection(currentPage)}
       ${showTool ? toolCard(currentPage) : ''}
       ${currentPage === 'home' ? homeFeature() : ''}
       ${currentPage === 'home' ? toolsIndex() : ''}
@@ -1296,7 +1332,9 @@ function hero(page: PageId): string {
     <section class="hero hero-tight">
       <p class="hero-prompt" aria-hidden="true"><span class="prompt-sign">❯</span> paste --anything<span class="hero-cursor"></span><span class="prompt-comment"># 粘贴即处理</span></p>
       <h1>${d.h1}</h1>
+      ${d.lead ? `<p class="hero-lead">${d.lead}</p>` : ''}
       <p class="answer">${d.answer}</p>
+      ${d.topHtml ?? ''}
       ${d.quick?.length ? `<ul class="quick-list">${d.quick.map((q) => `<li>${q}</li>`).join('')}</ul>` : ''}
     </section>
   `;
@@ -1325,6 +1363,7 @@ function toolCard(page: PageId): string {
         <p class="input-hint">粘贴即自动处理，不用点按钮（Ctrl+Enter 立刻转换 / Esc 清空）</p>
         <div id="b64-diagnosis" class="diagnosis" hidden></div>
         <div id="b64-result" class="result-area" hidden></div>
+        ${nextLinks(page)}
       </div>
 
       <div class="mode-panel" data-panel="to-base64" hidden>
@@ -1385,6 +1424,10 @@ function homeFeature(): string {
         <span class="feat-cta">打开工具 →</span>
       </a>
       <div class="feat-side">
+        <a class="feat-mini" href="/base64-to-ofd/">
+          <strong>Base64 转 OFD</strong>
+          <span>电子发票 / 公文版式文件，还原 .ofd 下载 →</span>
+        </a>
         <a class="feat-mini" href="/base64-to-file/">
           <strong>Base64 转文件</strong>
           <span>自动认出文件类型，还原下载 →</span>
@@ -1397,11 +1440,18 @@ function homeFeature(): string {
     </section>`;
 }
 
+/** 首页索引里排到最前的页面（PDF / OFD 两个主推场景） */
+const TOOLS_INDEX_FIRST: Record<string, string[]> = {
+  decode: ['base64-to-pdf', 'base64-to-ofd']
+};
+
 function toolsIndex(): string {
   const ids = Object.keys(PAGE_GROUP).filter((id) => PAGE_GROUP[id] !== 'info' && PAGE_GROUP[id] !== 'home');
   const groups = INDEX_GROUP_TITLE.map(({ group, title }) => {
-    const items = ids
-      .filter((id) => PAGE_GROUP[id] === group && SHORT_LABEL[id])
+    const inGroup = ids.filter((id) => PAGE_GROUP[id] === group && SHORT_LABEL[id]);
+    const first = (TOOLS_INDEX_FIRST[group] ?? []).filter((id) => inGroup.includes(id));
+    const ordered = [...first, ...inGroup.filter((id) => !first.includes(id))];
+    const items = ordered
       .map((id) => `<li><a href="${pagePaths[id] ?? '/'}">${SHORT_LABEL[id]}</a></li>`)
       .join('\n            ');
     return `<div class="tool-group">\n          <h3>${title}</h3>\n          <ul>\n            ${items}\n          </ul>\n        </div>`;

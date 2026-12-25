@@ -956,6 +956,39 @@ summary::after { transition: transform 0.12s steps(2); }
 .quick-list li { padding-left: 18px; position: relative; }
 .quick-list li::before { content: '❯'; position: absolute; left: 0; color: var(--accent); }
 
+/* ---------- 首屏定位文案 / 双向入口 / 结果区「接下来常用」 ---------- */
+
+.hero-lead {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dir-switch {
+  margin: 0 0 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  font-size: 14.5px;
+}
+
+.dir-switch a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent);
+}
+
+.dir-switch a:hover { color: var(--accent); }
+
+.next-links { display: none; }
+#b64-result:not([hidden]) + .next-links { display: block; margin-top: 16px; }
+
+/* 首屏报错对照表（报错信息 / 原因 / 处理办法） */
+.hero .simple-table { margin-top: 16px; }
+
 /* ---------- 宽屏并排对比：有结果了才分两栏，空状态下输入框铺满整行 ---------- */
 
 @media (min-width: 1000px) {
@@ -975,6 +1008,10 @@ summary::after { transition: transform 0.12s steps(2); }
   .mode-panel[data-panel='to-file'] > .input-hint { grid-column: 1; grid-row: 3; }
   .mode-panel[data-panel='to-file'] > #b64-diagnosis { grid-column: 2; grid-row: 1; }
   .mode-panel[data-panel='to-file'] > #b64-result { grid-column: 2; grid-row: 2 / 4; }
+  /* 结果区有「接下来常用」时：结果占第 2 行，链接区紧跟在第 3 行右栏，别掉到左栏输入框下面 */
+  .mode-panel[data-panel='to-file']:has(> .next-links) > #b64-result { grid-row: 2; }
+  .mode-panel[data-panel='to-file'] > .next-links { grid-column: 2; grid-row: 3; margin-top: 0; }
+  .mode-panel[data-panel='to-file'] > #b64-result:not([hidden]) + .next-links { margin-top: 0; }
 
   .mode-panel[data-panel='text'] > .text-direction { grid-column: 1 / -1; grid-row: 1; }
   .mode-panel[data-panel='text'] > #text-input { grid-column: 1; grid-row: 2; }
@@ -1064,7 +1101,10 @@ summary::after { transition: transform 0.12s steps(2); }
 .feat-main {
   padding: 26px 28px;
   border-left: 3px solid var(--accent);
+  display: flex;
+  flex-direction: column;
 }
+.feat-main .feat-cta { margin-top: auto; }
 .feat-main .feat-kicker {
   font-family: var(--mono);
   font-size: 12px;
@@ -1088,7 +1128,7 @@ summary::after { transition: transform 0.12s steps(2); }
 }
 .feat-side {
   display: grid;
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
   gap: 14px;
 }
 .feat-mini { padding: 18px 20px; }
